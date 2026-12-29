@@ -20,7 +20,7 @@ const crumbs = [
 
 <Base
   title="Área de Atendimento: Cidades e Bairros | Desentupidora SOS"
-  description="Cidades e bairros atendidos pela Desentupidora SOS no Rio de Janeiro, Espírito Santo, Petrópolis, Cuiabá, Juiz de Fora e João Pessoa. 24 horas."
+  description={`Cidades e bairros atendidos pela Desentupidora SOS: ${pracas.map((p) => p.nome).join(', ')}. Atendimento 24 horas.`}
   schema={[breadcrumbSchema(crumbs)]}
 >
   <section class="hero page-hero has-bg">

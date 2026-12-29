@@ -13,15 +13,21 @@ const PRACAS = {
   cuiaba: '5565999197435',
   'juiz-de-fora': '5532998551328',
   'joao-pessoa': '5583991358502',
+  'ponta-grossa': '5542984138259',
+  recife: '5581991802870',
 };
 const CIDADE_PRACA = {
   'rio-de-janeiro': 'rio-de-janeiro', 'vila-velha': 'espirito-santo', vitoria: 'espirito-santo', serra: 'espirito-santo',
   cariacica: 'espirito-santo', petropolis: 'petropolis', cuiaba: 'cuiaba', 'juiz-de-fora': 'juiz-de-fora', 'joao-pessoa': 'joao-pessoa',
+  'ponta-grossa': 'ponta-grossa', recife: 'recife',
 };
 const NOMES = {
   'rio-de-janeiro': 'Rio de Janeiro', 'vila-velha': 'Vila Velha', vitoria: 'Vitória', serra: 'Serra', cariacica: 'Cariacica',
   petropolis: 'Petrópolis', cuiaba: 'Cuiabá', 'juiz-de-fora': 'Juiz de Fora', 'joao-pessoa': 'João Pessoa',
+  'ponta-grossa': 'Ponta Grossa', recife: 'Recife',
 };
+// Praças inativas: nenhuma página pode existir nem citar a cidade
+const INATIVAS = ['aracaju'];
 const PROIBIDOS = [/limpa[- ]fossa/i, /fossa/i, /dedetiza/i, /encanador/i, /ca[çc]a[- ]vazamento/i, /cnpj/i, /vercel\.app/i, /api\.whatsapp/i];
 // Só as páginas com cards de todas as praças podem ter mais de um telefone
 const MULTI = new Set(['/', '/contato/']);
@@ -57,6 +63,8 @@ for (const arq of arquivos.sort()) {
   const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
   if (!desc) erro('sem meta description');
   for (const re of PROIBIDOS) if (re.test(texto)) erro(`termo proibido: ${re}`);
+  for (const i of INATIVAS) if (html.toLowerCase().includes(i)) erro(`praça inativa aparece na página: ${i}`);
+  if (!html.includes('gtag/js?id=AW-781093794')) erro('sem a tag do Google Ads');
   if (!html.includes('"@type":"BreadcrumbList"') && url !== '/404.html') erro('sem BreadcrumbList');
   if (!html.includes('"@type":"Plumber"')) erro('sem LocalBusiness');
 
@@ -90,6 +98,7 @@ for (const arq of arquivos.sort()) {
   }
 }
 
+const html0 = readFileSync(join(DIST, 'sitemap-index.xml'), 'utf8');
 // links internos quebrados
 const existentes = new Set(arquivos.map((a) => '/' + relative(DIST, a).replace(/index\.html$/, '')));
 for (const arq of arquivos) {
@@ -102,6 +111,7 @@ for (const arq of arquivos) {
 }
 
 writeFileSync('conferencia-telefones.txt', linhas.join('\n') + '\n');
+if (!html0.includes('sitemap-recife.xml') || html0.includes('aracaju')) erros.push('sitemap-index: praças novas/inativas erradas');
 console.log(`Páginas HTML: ${arquivos.length} (de praça: ${nPraca})`);
 console.log(`Lista página → número salva em conferencia-telefones.txt`);
 if (erros.length) {

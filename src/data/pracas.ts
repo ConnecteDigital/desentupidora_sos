@@ -9,19 +9,32 @@ export interface Praca {
   phoneDigits: string;
   // Como a praça é citada na mensagem do WhatsApp quando não há cidade definida
   local?: string;
+  // false = praça preparada mas ainda sem telefone: não gera página, não entra no sitemap,
+  // no seletor de cidade nem nos cards. Para ativar: preencha phoneDigits e mude para true.
+  ativa?: boolean;
 }
 
-export const pracas: Praca[] = [
+// Todas as praças, inclusive as inativas. No site use `pracas` (só as ativas).
+export const todasAsPracas: Praca[] = [
   { slug: 'rio-de-janeiro', nome: 'Rio de Janeiro', phoneDigits: '5521971711247' },
   { slug: 'espirito-santo', nome: 'Espírito Santo', phoneDigits: '5527997149978', local: 'Grande Vitória (ES)' },
   { slug: 'petropolis', nome: 'Petrópolis', phoneDigits: '5524999190828' },
   { slug: 'cuiaba', nome: 'Cuiabá', phoneDigits: '5565999197435' },
   { slug: 'juiz-de-fora', nome: 'Juiz de Fora', phoneDigits: '5532998551328' },
   { slug: 'joao-pessoa', nome: 'João Pessoa', phoneDigits: '5583991358502' },
+  { slug: 'ponta-grossa', nome: 'Ponta Grossa', phoneDigits: '5542984138259' },
+  { slug: 'recife', nome: 'Recife', phoneDigits: '5581991802870' },
+  // Aracaju: telefone PENDENTE. Ao receber o número, preencha phoneDigits e troque ativa para true.
+  { slug: 'aracaju', nome: 'Aracaju', phoneDigits: '', ativa: false },
 ];
 
+export const pracaAtiva = (p: Praca) => p.ativa !== false && p.phoneDigits.length > 0;
+
+// Praças em operação: as únicas que aparecem no site.
+export const pracas: Praca[] = todasAsPracas.filter(pracaAtiva);
+
 export function getPraca(slug: string): Praca {
-  const p = pracas.find((x) => x.slug === slug);
+  const p = todasAsPracas.find((x) => x.slug === slug);
   if (!p) throw new Error(`Praça não encontrada: ${slug}`);
   return p;
 }

@@ -1,6 +1,6 @@
 // Cidades atendidas. Cada cidade pertence a uma praça (que define o telefone).
 // Para publicar uma cidade: preencha o conteúdo e mude `publicada` para true.
-import { getPraca, whatsappUrl, type Praca } from './pracas';
+import { getPraca, pracaAtiva, whatsappUrl, type Praca } from './pracas';
 import { cidadePath } from './rotas';
 import type { Faq } from './servicos';
 
@@ -95,20 +95,28 @@ const base: Cidade[] = [
   { slug: 'cuiaba', nome: 'Cuiabá', uf: 'MT', em: 'em Cuiabá', praca: 'cuiaba', publicada: false },
   { slug: 'juiz-de-fora', nome: 'Juiz de Fora', uf: 'MG', em: 'em Juiz de Fora', praca: 'juiz-de-fora', publicada: false },
   { slug: 'joao-pessoa', nome: 'João Pessoa', uf: 'PB', em: 'em João Pessoa', praca: 'joao-pessoa', publicada: false },
+  { slug: 'ponta-grossa', nome: 'Ponta Grossa', uf: 'PR', em: 'em Ponta Grossa', praca: 'ponta-grossa', publicada: false },
+  { slug: 'recife', nome: 'Recife', uf: 'PE', em: 'no Recife', praca: 'recife', publicada: false },
+  { slug: 'aracaju', nome: 'Aracaju', uf: 'SE', em: 'em Aracaju', praca: 'aracaju', publicada: false },
 ];
 
 // Conteúdo das cidades em src/data/cidades/<slug>.ts (arquivo novo entra sozinho e publica a cidade).
 const conteudos = import.meta.glob<{ conteudo: CidadeConteudo }>('./cidades/*.ts', { eager: true });
 
-export const cidades: Cidade[] = base.map((c) => {
+// Todas as cidades, inclusive as de praça inativa (não aparecem no site).
+const todasAsCidades: Cidade[] = base.map((c) => {
   const extra = conteudos[`./cidades/${c.slug}.ts`]?.conteudo;
-  return extra ? { ...c, ...extra, publicada: true } : c;
+  const ativa = pracaAtiva(getPraca(c.praca));
+  return extra ? { ...c, ...extra, publicada: ativa } : c;
 });
+
+// Cidades de praças ativas: as únicas que aparecem em menus, seletor, cards e sitemap.
+export const cidades: Cidade[] = todasAsCidades.filter((c) => pracaAtiva(getPraca(c.praca)));
 
 export const cidadesPublicadas = () => cidades.filter((c) => c.publicada);
 
 export function getCidade(slug: string): Cidade {
-  const c = cidades.find((x) => x.slug === slug);
+  const c = todasAsCidades.find((x) => x.slug === slug);
   if (!c) throw new Error(`Cidade não encontrada: ${slug}`);
   return c;
 }

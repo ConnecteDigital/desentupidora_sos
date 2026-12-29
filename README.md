@@ -25,6 +25,7 @@ Domínio: definido em **um lugar só**, `site` no `astro.config.mjs`.
 - Páginas sem praça mostram o seletor "Escolha sua cidade".
 - Só desentupimento. Não citar limpa-fossa, dedetização, encanador nem caça-vazamento.
 - Bairro novo = um registro novo no arquivo da cidade, com texto próprio e ruas reais.
+- Praça sem telefone: em `pracas.ts`, deixe `phoneDigits: ''` e `ativa: false`. Ela não gera página nem aparece no site. Para ativar (hoje: Aracaju), preencha o número e mude para `ativa: true`.
 - Cidade nova: incluir a linha em `cidades.ts` e criar `src/data/cidades/<cidade>.ts` e `src/data/bairros/<cidade>.ts`. As páginas são geradas sozinhas.
 
 ## Comandos
